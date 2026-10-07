@@ -1,0 +1,11 @@
+version: "3.9"
+
+services:
+  api-gateway:
+    build:
+      context: ./api
+    container_name: api-gateway
+    ports:
+      - "8050:8050"
+    volumes:
+      - ./api/ourdataset:/app/ourdataset

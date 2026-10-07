@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>CardioAgent-Ops</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>CardioAgent-Ops</h1>
+  <h2>Analyse PCG</h2>
+
+  <div>
+    <button id="btn-normal" onclick="selectLabel('normal')">Normal</button>
+    <button id="btn-abnormal" onclick="selectLabel('abnormal')">Abnormal</button>
+  </div>
+
+  <label>Choisir un enregistrement :</label>
+  <select id="recording-select" onchange="loadAudio()">
+    <option value="">-- selectionne une categorie d'abord --</option>
+  </select>
+
+  <audio id="player" controls></audio>
+
+  <button onclick="analyze()">Analyser</button>
+
+  <div id="result"></div>
+
+<script>
+  let currentLabel = null;
+
+  function selectLabel(label) {
+    currentLabel = label;
+    document.getElementById('btn-normal').classList.toggle('active', label === 'normal');
+    document.getElementById('btn-abnormal').classList.toggle('active', label === 'abnormal');
+
+    fetch(`/recordings?label=${label}`)
+      .then(res => res.json())
+      .then(data => {
+        const select = document.getElementById('recording-select');
+        select.innerHTML = '';
+        data.files.forEach(f => {
+          const opt = document.createElement('option');
+          opt.value = f;
+          opt.textContent = f;
+          select.appendChild(opt);
+        });
+        loadAudio();
+      });
+  }
+
+  function loadAudio() {
+    const filename = document.getElementById('recording-select').value;
+    if (!filename || !currentLabel) return;
+    document.getElementById('player').src = `/audio/${currentLabel}/${filename}`;
+  }
+
+  function analyze() {
+    const filename = document.getElementById('recording-select').value;
+    if (!filename || !currentLabel) {
+      alert('Choisis dabord une categorie et un enregistrement');
+      return;
+    }
+
+    document.getElementById('player').play();
+
+    const formData = new FormData();
+    formData.append('label', currentLabel);
+    formData.append('filename', filename);
+
+    fetch('/analyze_pcg', { method: 'POST', body: formData })
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+      });
+  }
+</script>
+</body>
+</html>
