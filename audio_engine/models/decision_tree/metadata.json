@@ -1,0 +1,57 @@
+{
+  "model_name": "decision_tree",
+  "feature_type": "mel_spectrogram_flatten",
+  "fixed_frames": 74,
+  "classes": [
+    "normal",
+    "abnormal"
+  ],
+  "metrics": {
+    "accuracy": 0.7471698113207547,
+    "balanced_accuracy": 0.6756918759176997,
+    "confusion_matrix": [
+      [
+        499,
+        123
+      ],
+      [
+        78,
+        95
+      ]
+    ],
+    "classification_report": {
+      "normal": {
+        "precision": 0.8648180242634316,
+        "recall": 0.8022508038585209,
+        "f1-score": 0.8323603002502085,
+        "support": 622.0
+      },
+      "abnormal": {
+        "precision": 0.43577981651376146,
+        "recall": 0.5491329479768786,
+        "f1-score": 0.4859335038363171,
+        "support": 173.0
+      },
+      "accuracy": 0.7471698113207547,
+      "macro avg": {
+        "precision": 0.6502989203885965,
+        "recall": 0.6756918759176997,
+        "f1-score": 0.6591469020432628,
+        "support": 795.0
+      },
+      "weighted avg": {
+        "precision": 0.7714549928914909,
+        "recall": 0.7471698113207547,
+        "f1-score": 0.7569743432947328,
+        "support": 795.0
+      }
+    },
+    "train_samples": 2989,
+    "test_samples": 795,
+    "test_patients": 698,
+    "probability_columns": [
+      "normal",
+      "abnormal"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "model_name": "cnn_custom",
+  "feature_type": "mel_spectrogram_2d",
+  "sample_rate": 2000,
+  "n_mels": 128,
+  "fixed_frames": 74,
+  "classes": [
+    "normal",
+    "abnormal"
+  ],
+  "best_epoch": 10,
+  "metrics": {
+    "accuracy": 0.6882430647291942,
+    "abnormal_recall": 0.936046511627907,
+    "f1_score": 0.5770609318996416,
+    "training_time_seconds": 311.84818415300106
+  }
+}

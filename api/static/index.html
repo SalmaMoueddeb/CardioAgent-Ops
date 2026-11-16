@@ -21,6 +21,12 @@
 
   <audio id="player" controls></audio>
 
+  <label for="model-select">Choisir le modèle :</label>
+  <select id="model-select">
+    <option value="svm">SVM</option>
+    <option value="decision_tree">Arbre de décision</option>
+  </select>
+
   <button onclick="analyze()">Analyser</button>
 
   <div id="result"></div>
@@ -66,6 +72,7 @@
     const formData = new FormData();
     formData.append('label', currentLabel);
     formData.append('filename', filename);
+    formData.append('model', document.getElementById('model-select').value);
 
     fetch('/analyze_pcg', { method: 'POST', body: formData })
       .then(res => res.json())

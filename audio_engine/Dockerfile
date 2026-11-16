@@ -7,8 +7,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY features.py .
 COPY app/ ./app/
-
-COPY svm_model.pkl scaler.pkl metadata.json ./
+COPY models/ ./models/
 
 EXPOSE 8001
 
