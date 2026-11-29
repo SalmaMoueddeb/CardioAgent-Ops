@@ -44,14 +44,20 @@ def test_recording_path_directory_traversal():
     assert exc_info.value.status_code == 400
 
 
-def test_get_recordings_success(client: TestClient):
+def test_get_recordings_success(client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """GET /recordings?label=normal doit renvoyer la liste des fichiers."""
+    normal_dir = tmp_path / "normal"
+    normal_dir.mkdir(parents=True)
+    (normal_dir / "sample_a.wav").write_bytes(b"RIFF")
+    (normal_dir / "sample_b.wav").write_bytes(b"RIFF")
+    monkeypatch.setattr("api.main.DATASET_DIR", tmp_path)
+
     resp = client.get("/recordings?label=normal")
     assert resp.status_code == 200
     data = resp.json()
     assert data["label"] == "normal"
-    assert "count" in data
-    assert isinstance(data["files"], list)
+    assert data["count"] == 2
+    assert data["files"] == ["sample_a.wav", "sample_b.wav"]
 
 
 def test_get_recordings_invalid_label(client: TestClient):
