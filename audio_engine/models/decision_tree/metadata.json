@@ -1,57 +1,60 @@
 {
   "model_name": "decision_tree",
   "feature_type": "mel_spectrogram_flatten",
-  "fixed_frames": 74,
   "classes": [
     "normal",
     "abnormal"
   ],
-  "metrics": {
-    "accuracy": 0.7471698113207547,
-    "balanced_accuracy": 0.6756918759176997,
-    "confusion_matrix": [
-      [
-        499,
-        123
-      ],
-      [
-        78,
-        95
-      ]
-    ],
-    "classification_report": {
-      "normal": {
-        "precision": 0.8648180242634316,
-        "recall": 0.8022508038585209,
-        "f1-score": 0.8323603002502085,
-        "support": 622.0
-      },
-      "abnormal": {
-        "precision": 0.43577981651376146,
-        "recall": 0.5491329479768786,
-        "f1-score": 0.4859335038363171,
-        "support": 173.0
-      },
-      "accuracy": 0.7471698113207547,
-      "macro avg": {
-        "precision": 0.6502989203885965,
-        "recall": 0.6756918759176997,
-        "f1-score": 0.6591469020432628,
-        "support": 795.0
-      },
-      "weighted avg": {
-        "precision": 0.7714549928914909,
-        "recall": 0.7471698113207547,
-        "f1-score": 0.7569743432947328,
-        "support": 795.0
-      }
+  "cv": "StratifiedKFold(3, shuffle=True, seed=42)",
+  "hyperparameters": {
+    "criterion": "gini",
+    "max_depth": 12,
+    "min_samples_leaf": 2,
+    "class_weight": "balanced"
+  },
+  "best_fold": 2,
+  "best_threshold": 0.5000000000000001,
+  "per_fold_table": [
+    {
+      "fold": 1,
+      "threshold": 0.6500000000000001,
+      "accuracy": 0.7591125198098256,
+      "abnormal_recall": 0.506993006993007,
+      "abnormal_precision": 0.4707792207792208,
+      "f1_score": 0.4882154882154882,
+      "training_time_seconds": 6.726994328000728
     },
-    "train_samples": 2989,
-    "test_samples": 795,
-    "test_patients": 698,
-    "probability_columns": [
-      "normal",
-      "abnormal"
-    ]
+    {
+      "fold": 2,
+      "threshold": 0.5000000000000001,
+      "accuracy": 0.7589214908802537,
+      "abnormal_recall": 0.534965034965035,
+      "abnormal_precision": 0.4722222222222222,
+      "f1_score": 0.5016393442622951,
+      "training_time_seconds": 7.021341539999412
+    },
+    {
+      "fold": 3,
+      "threshold": 0.1,
+      "accuracy": 0.7478191911181602,
+      "abnormal_recall": 0.541958041958042,
+      "abnormal_precision": 0.45321637426900585,
+      "f1_score": 0.49363057324840764,
+      "training_time_seconds": 7.368772756000908
+    }
+  ],
+  "mean_metrics": {
+    "accuracy": 0.7552844006027465,
+    "abnormal_recall": 0.527972027972028,
+    "abnormal_precision": 0.46540593909014966,
+    "f1_score": 0.4944951352420636,
+    "training_time_seconds": 7.03903620800035
+  },
+  "std_metrics": {
+    "accuracy": 0.005279276307699227,
+    "abnormal_recall": 0.015106621674610415,
+    "abnormal_precision": 0.008639432125928005,
+    "f1_score": 0.005514258993555043,
+    "training_time_seconds": 0.2623035310708353
   }
 }

@@ -3,16 +3,59 @@
   "feature_type": "mel_spectrogram_2d",
   "sample_rate": 2000,
   "n_mels": 128,
-  "fixed_frames": 74,
+  "fixed_frames": 24,
   "classes": [
     "normal",
     "abnormal"
   ],
-  "best_epoch": 10,
-  "metrics": {
-    "accuracy": 0.6882430647291942,
-    "abnormal_recall": 0.936046511627907,
-    "f1_score": 0.5770609318996416,
-    "training_time_seconds": 311.84818415300106
+  "cv": "StratifiedKFold(3, shuffle=True, seed=42)",
+  "architecture": "3\u00d7[Conv2D\u2192BN\u2192ReLU\u2192MaxPool] + GAP + Dropout(0.3) + Dense(2,softmax)",
+  "best_fold": 3,
+  "best_threshold": 0.25000000000000006,
+  "per_fold_table": [
+    {
+      "fold": 1,
+      "threshold": 0.30000000000000004,
+      "n_epochs": 22,
+      "accuracy": 0.7353407290015848,
+      "abnormal_recall": 0.8776223776223776,
+      "abnormal_precision": 0.45636363636363636,
+      "f1_score": 0.6004784688995215,
+      "training_time_seconds": 199.8797196280011
+    },
+    {
+      "fold": 2,
+      "threshold": 0.20000000000000004,
+      "n_epochs": 25,
+      "accuracy": 0.7081681205392546,
+      "abnormal_recall": 0.8881118881118881,
+      "abnormal_precision": 0.43050847457627117,
+      "f1_score": 0.5799086757990868,
+      "training_time_seconds": 209.8253534380001
+    },
+    {
+      "fold": 3,
+      "threshold": 0.25000000000000006,
+      "n_epochs": 26,
+      "accuracy": 0.7700237906423474,
+      "abnormal_recall": 0.8636363636363636,
+      "abnormal_precision": 0.4959839357429719,
+      "f1_score": 0.6301020408163265,
+      "training_time_seconds": 218.3320514119987
+    }
+  ],
+  "mean_metrics": {
+    "accuracy": 0.7378442133943955,
+    "abnormal_recall": 0.8764568764568765,
+    "abnormal_precision": 0.4609520155609598,
+    "f1_score": 0.6034963951716449,
+    "training_time_seconds": 209.3457081593333
+  },
+  "std_metrics": {
+    "accuracy": 0.025314443262749523,
+    "abnormal_recall": 0.010026020124758306,
+    "abnormal_precision": 0.026926429661726495,
+    "f1_score": 0.020602174354121705,
+    "training_time_seconds": 7.540763964908433
   }
 }

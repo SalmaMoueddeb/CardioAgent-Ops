@@ -1,6 +1,6 @@
 -r requirements.txt
 mlflow==2.22.5
 sqlalchemy<2.1
-torch
-onnx
-onnxruntime
+matplotlib
+tensorflow
+# torch / onnx / onnxruntime / torchvision / skl2onnx removed — CNN rewritten in Keras

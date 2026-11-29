@@ -5,15 +5,23 @@ from pathlib import Path
 import httpx
 import librosa
 import soundfile as sf
-from fastapi import FastAPI, Form, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from typing import Literal
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(title="CardioAgent-Ops - api-gateway")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:8050", "http://127.0.0.1:8050", "null"],
+    allow_methods=["POST", "GET"],
+    allow_headers=["*"],
+)
 
 DATASET_DIR = Path(__file__).parent / "ourdataset" / "train"
 AUDIO_ENGINE_URL = os.environ.get("AUDIO_ENGINE_URL", "http://localhost:8001")
+AGENT_ORCHESTRATOR_URL = os.environ.get("AGENT_ORCHESTRATOR_URL", "http://localhost:8002")
 LABELS = ("normal", "abnormal")
 
 
@@ -53,31 +61,63 @@ def get_audio(label: Literal["normal", "abnormal"], filename: str):
 
 
 @app.post("/analyze_pcg")
-def analyze_pcg(
-    label: Literal["normal", "abnormal"] = Form(...),
-    filename: str = Form(...),
-    model: Literal["svm", "decision_tree"] = Form("svm"),
+async def analyze_pcg(
+    file: UploadFile | None = File(None),
+    label: Literal["normal", "abnormal"] | None = Form(None),
+    filename: str | None = Form(None),
 ):
-    file_path = recording_path(label, filename)
-    if not file_path.exists():
-        raise HTTPException(status_code=404, detail=f"Fichier introuvable: {label}/{filename}")
+    if file is not None and file.filename:
+        file_bytes = await file.read()
+        submitted_filename = file.filename or "audio.wav"
+        response_filename = Path(submitted_filename).name
+        true_label = None
+    elif label is not None and filename is not None:
+        file_path = recording_path(label, filename)
+        if not file_path.exists():
+            raise HTTPException(status_code=404, detail=f"Fichier introuvable: {label}/{filename}")
+        file_bytes = file_path.read_bytes()
+        response_filename = file_path.name
+        true_label = label
+    else:
+        raise HTTPException(status_code=422, detail="Fournissez un fichier audio WAV")
 
-    with open(file_path, "rb") as f:
-        file_bytes = f.read()
+    content_type = file.content_type if file is not None else "audio/wav"
+    upload_file_payload = (response_filename, file_bytes, content_type or "audio/wav")
 
+    # 1. Tentative d'analyse enrichie via agent-orchestrator (LangGraph Multi-Agents)
+    try:
+        data_payload = {"true_label": true_label} if true_label else {}
+        agent_resp = httpx.post(
+            f"{AGENT_ORCHESTRATOR_URL}/analyze",
+            files={"file": upload_file_payload},
+            data=data_payload,
+            timeout=45.0,
+        )
+        if agent_resp.status_code == 200:
+            result = agent_resp.json()
+            result["filename"] = response_filename
+            result["true_label"] = true_label
+            return result
+    except Exception:
+        # Fallback gracieux vers audio-engine direct si l'orchestrateur est indisponible
+        pass
+
+    # 2. Inférence directe de repli via audio-engine
     try:
         response = httpx.post(
-            f"{AUDIO_ENGINE_URL}/predict",
-            files={"file": (file_path.name, file_bytes, "audio/wav")},
-            params={"model": model},
+            f"{AUDIO_ENGINE_URL}/predict_all",
+            files={"file": upload_file_payload},
             timeout=30.0,
         )
         response.raise_for_status()
         prediction = response.json()
     except httpx.HTTPError as exc:
-        raise HTTPException(status_code=503, detail=f"audio-engine indisponible ({AUDIO_ENGINE_URL}): {exc}")
+        raise HTTPException(
+            status_code=503,
+            detail=f"Services d'inférence indisponibles (orchestrateur et audio-engine {AUDIO_ENGINE_URL}) : {exc}",
+        )
 
-    return {"filename": file_path.name, "true_label": label, **prediction}
+    return {"filename": response_filename, "true_label": true_label, **prediction}
 
 
-app.mount("/", StaticFiles(directory="static", html=True), name="static")
+app.mount("/", StaticFiles(directory=Path(__file__).parent / "static", html=True), name="static")

@@ -1,0 +1,24 @@
+{
+  "clinical_keyword_recall": 0.2,
+  "mean_latency_ms": 29184.81,
+  "detailed_results": [
+    {
+      "case_id": "case_1_aortic_stenosis",
+      "score": 0.0,
+      "latency_ms": 29569.645166397095,
+      "generated_text": "la conduite à tenir est d'augmenter la pression artérielle pour atténuer le risque d'hypertension. \n\n**explication:**\nle souffle méso-systolique éjectionnel rude au 2ème eid (end-inspiratory distention) indique un débit sanguin rapide dans les vaisseaux cavales, qui peut entraîner une augmentation de la pression artérielle. c'est particulièrement important chez un patient âgé de 70 ans, car l'âge augmente le risque de complications associées à une hypertension artérielle élevée. il est donc recommandé de maintenir ou d'aug"
+    },
+    {
+      "case_id": "case_2_mitral_regurgitation",
+      "score": 0.2,
+      "latency_ms": 28862.92314529419,
+      "generated_text": "- **séméiologie acoustique**: systole\n- **localisation**: apex du cœur\n- **type d'onde**: jet\n- **direction**: irradiant vers l'aisselle gauche\n\n### explication:\n\n1. **séméiologie acoustique**:\n   - le terme \"systole\" désigne le moment où les muscles cardiaques contractent pour pomper l'oxygène et les nutriments à travers le sang.\n   - dans ce contexte, il est utilisé car le souffle holosystolique (ou systolique) se produit pendant la contraction des muscles cardiaques.\n\n2. **localisation**:\n   - l"
+    },
+    {
+      "case_id": "case_3_physiological_normal",
+      "score": 0.4,
+      "latency_ms": 29121.854066848755,
+      "generated_text": "- **bruit b1**: \n  - **type**: systolique\n  - **régime**: régulier\n  - **intensité**: modéré à fort\n  - **origine**: artère aorte\n\n- **bruit b2**:\n  - **type**: diastolique\n  - **régime**: régulier\n  - **intensité**: moderé à fort\n  - **origine**: artère pulmonaire\n\n### explication:\n\nle bruit b1 est un sifflement systolique qui se produit lorsque le ventricule s'élargit pour expirer. il est généralement modéré"
+    }
+  ]
+}

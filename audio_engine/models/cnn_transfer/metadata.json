@@ -1,0 +1,20 @@
+{
+  "model_name": "cnn_transfer",
+  "feature_type": "mel_spectrogram_2d",
+  "sample_rate": 2000,
+  "n_mels": 128,
+  "fixed_frames": 24,
+  "classes": [
+    "normal",
+    "abnormal"
+  ],
+  "best_epoch": 7,
+  "threshold": 0.15000000000000002,
+  "metrics": {
+    "accuracy": 0.7110817941952506,
+    "abnormal_recall": 0.8662790697674418,
+    "f1_score": 0.5764023210831721,
+    "precision": 0.4318840579710145,
+    "training_time_seconds": 125.99110784700315
+  }
+}

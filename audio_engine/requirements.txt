@@ -7,3 +7,6 @@ scikit-learn
 numpy
 pandas
 matplotlib
+torch
+torchvision
+onnxruntime

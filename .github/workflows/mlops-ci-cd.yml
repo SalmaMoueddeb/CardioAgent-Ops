@@ -1,0 +1,108 @@
+name: CardioAgent-Ops MLOps CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ────────────────────────────────────────────────────────────────────────────
+  # 1. Analyse statique & Qualité du code
+  # ────────────────────────────────────────────────────────────────────────────
+  lint:
+    name: Lint & Code Quality Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupération du dépôt
+        uses: actions/checkout@v4
+
+      - name: Configuration de Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Installation des outils de linting
+        run: |
+          python -m pip install --upgrade pip
+          pip install flake8 ruff
+
+      - name: Vérification des erreurs de syntaxe et imports critiques (flake8)
+        run: |
+          # Arrête le build si erreurs de syntaxe ou variables indéfinies
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Analyse de style globale
+        run: |
+          # Avertissement sur la complexité et les conventions PEP8
+          flake8 . --count --exit-zero --max-complexity=15 --max-line-length=120 --statistics
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # 2. Tests Unitaires & Couverture de Code (Seuil >= 70%)
+  # ────────────────────────────────────────────────────────────────────────────
+  test-and-coverage:
+    name: Pytest Suite & Coverage Check (>=70%)
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - name: Récupération du dépôt
+        uses: actions/checkout@v4
+
+      - name: Configuration de Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Installation des dépendances applicatives et de test
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r api/requirements.txt
+          pip install -r agents/requirements.txt
+          pip install pytest pytest-cov
+
+      - name: Exécution des 24 tests unitaires avec calcul de couverture
+        run: |
+          pytest tests/ \
+            --cov=api \
+            --cov=agents \
+            --cov=audio_engine.features \
+            --cov-report=xml:coverage.xml \
+            --cov-report=term-missing \
+            --cov-fail-under=70
+
+      - name: Archivage du rapport de couverture
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: coverage.xml
+          retention-days: 14
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # 3. Validation de la configuration Docker & Construction des images
+  # ────────────────────────────────────────────────────────────────────────────
+  docker-build:
+    name: Docker Compose Build & Validation
+    runs-on: ubuntu-latest
+    needs: test-and-coverage
+    steps:
+      - name: Récupération du dépôt
+        uses: actions/checkout@v4
+
+      - name: Configuration de Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Validation du fichier docker-compose.yml
+        run: |
+          docker compose config --quiet
+          echo "✓ Configuration docker-compose.yml valide."
+
+      - name: Construction des images micro-services en parallèle
+        run: |
+          docker compose build --parallel

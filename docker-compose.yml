@@ -1,26 +1,30 @@
 services:
-  api-gateway:
+  # ────────────────────────────────────────────────────────────────────────────
+  # Service 1 : llm-server (LLM Souverain Fine-Tuné QLoRA sous Ollama)
+  # ────────────────────────────────────────────────────────────────────────────
+  llm-server:
     build:
-      context: ./api
-    container_name: api-gateway
+      context: ./llm-server
+    container_name: llm-server
     ports:
-      - "8050:8050"
+      - "11434:11434"
     environment:
-      AUDIO_ENGINE_URL: "http://audio-engine:8001"
+      - OLLAMA_HOST=0.0.0.0
     volumes:
-      - ./api/ourdataset:/app/ourdataset
-    depends_on:
-      - audio-engine
+      - ollama-data:/root/.ollama
+    networks:
+      - cardio-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    restart: unless-stopped
 
-  audio-engine:
-    build:
-      context: ./audio_engine
-    container_name: audio-engine
-    ports:
-      - "8001:8001"
-    volumes:
-      - model_artifacts:/app/models
-
+  # ────────────────────────────────────────────────────────────────────────────
+  # Service 2 : MLflow Tracking Server (Gestionnaire d'expériences & Modèles)
+  # ────────────────────────────────────────────────────────────────────────────
   mlflow-server:
     build:
       context: ./mlflow_server
@@ -29,13 +33,101 @@ services:
       - "5000:5000"
     volumes:
       - mlflow-data:/mlflow-data
+    networks:
+      - cardio-net
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
       interval: 10s
       timeout: 5s
       retries: 6
       start_period: 20s
+    restart: unless-stopped
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Service 3 : audio-engine (Benchmarking, Extraction Acoustique & Inférence)
+  # ────────────────────────────────────────────────────────────────────────────
+  audio-engine:
+    build:
+      context: ./audio_engine
+    container_name: audio-engine
+    ports:
+      - "8001:8001"
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow-server:5000
+    networks:
+      - cardio-net
+    depends_on:
+      mlflow-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 25s
+    restart: unless-stopped
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Service 4 : agent-orchestrator (Pipeline Multi-Agents LangGraph, SANS RAG)
+  # ────────────────────────────────────────────────────────────────────────────
+  agent-orchestrator:
+    build:
+      context: ./agents
+    container_name: agent-orchestrator
+    ports:
+      - "8002:8002"
+    environment:
+      - AUDIO_ENGINE_URL=http://audio-engine:8001
+      - LLM_SERVER_URL=http://llm-server:11434
+      - OLLAMA_MODEL=cardio-agent
+    networks:
+      - cardio-net
+    depends_on:
+      audio-engine:
+        condition: service_healthy
+      llm-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    restart: unless-stopped
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Service 5 : api-gateway (Serveur Web & Exposition REST FastAPI)
+  # ────────────────────────────────────────────────────────────────────────────
+  api-gateway:
+    build:
+      context: ./api
+    container_name: api-gateway
+    ports:
+      - "8050:8050"
+    environment:
+      - AUDIO_ENGINE_URL=http://audio-engine:8001
+      - AGENT_ORCHESTRATOR_URL=http://agent-orchestrator:8002
+    volumes:
+      - ./api/ourdataset:/app/ourdataset:ro
+    networks:
+      - cardio-net
+    depends_on:
+      audio-engine:
+        condition: service_healthy
+      agent-orchestrator:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8050/recordings?label=normal')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    restart: unless-stopped
+
+networks:
+  cardio-net:
+    driver: bridge
 
 volumes:
   mlflow-data:
-  model_artifacts:
+  ollama-data:
