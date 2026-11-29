@@ -1,1 +1,1 @@
-*.onnx filter=lfs diff=lfs merge=lfs -text
+# Git attributes (large binaries are gitignored rather than LFS-tracked)
