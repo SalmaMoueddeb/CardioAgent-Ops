@@ -32,7 +32,10 @@ def check_device(requested: str = "auto") -> str:
             del t
             return "cuda"
     except Exception as exc:
-        print(f"ℹ Driver GPU trop ancien ou incompatible ({exc}) → Passage forcé sur CPU.")
+        print(f"⚠ GPU inutilisable : {exc}")
+        print("  → Mettez à jour votre driver NVIDIA Windows vers ≥ 525 :")
+        print("    https://www.nvidia.com/Download/index.aspx")
+        print("  → Entraînement basculé sur CPU (plus lent, mais fonctionnel).")
 
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
     return "cpu"

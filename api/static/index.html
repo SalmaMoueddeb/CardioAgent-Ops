@@ -1211,6 +1211,40 @@
         transition-duration: 0.01ms !important;
       }
     }
+
+    /* ═══════════════════════════════════════════════════════
+       RAPPORT AGENT LLM
+    ═══════════════════════════════════════════════════════ */
+    .agent-report-section {
+      margin-top: 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      padding: 16px 18px;
+    }
+    .agent-report-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+    .agent-report-heading svg { width: 16px; height: 16px; }
+    .agent-report-body { font-size: 13px; color: var(--text-body); line-height: 1.6; }
+    .agent-block { margin-bottom: 14px; }
+    .agent-block h4 { font-size: 12px; font-weight: 700; color: var(--text-heading); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+    .agent-block p  { margin: 0; }
+    .agent-block ul { margin: 4px 0 0 16px; padding: 0; }
+    .agent-block li { margin-bottom: 3px; }
+    .agent-audit-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+    .audit-pill {
+      background: var(--primary-light); color: var(--primary); border-radius: var(--radius-pill);
+      padding: 2px 10px; font-size: 11px; font-weight: 600;
+    }
+    .audit-pill.warn { background: #fef3ec; color: #b05a30; }
   </style>
 </head>
 <body>
@@ -1433,6 +1467,17 @@
         <!-- Liste dynamique des modèles -->
         <div class="models-list" id="models-container">
           <!-- Les cartes modèles sont insérées ici dynamiquement -->
+        </div>
+
+        <!-- Rapport Agent LLM -->
+        <div class="agent-report-section" id="agent-report-section" style="display:none;">
+          <div class="agent-report-heading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2"/><path d="M12 8v4l3 3"/>
+            </svg>
+            <span class="section-label">ANALYSE CLINIQUE — LLM CardioAgent</span>
+          </div>
+          <div class="agent-report-body" id="agent-report-body"></div>
         </div>
 
         <!-- Avis clinique -->
@@ -1774,6 +1819,68 @@
       championNameText.textContent = champ.replace(/_/g, ' ');
 
       renderModelCards();
+      renderAgentReport(data.agent_report);
+    }
+
+    function renderAgentReport(report) {
+      const section = document.getElementById('agent-report-section');
+      const body = document.getElementById('agent-report-body');
+      if (!report || typeof report !== 'object') {
+        section.style.display = 'none';
+        return;
+      }
+      section.style.display = 'block';
+      let html = '';
+
+      // Raisonnement clinique
+      if (report.clinical_reasoning) {
+        html += `<div class="agent-block"><h4>Raisonnement clinique</h4><p>${escHtml(report.clinical_reasoning)}</p></div>`;
+      }
+
+      // Hypothèses diagnostiques
+      if (Array.isArray(report.hypotheses) && report.hypotheses.length) {
+        html += '<div class="agent-block"><h4>Hypothèses diagnostiques</h4><ul>';
+        report.hypotheses.forEach(h => {
+          const prob = h.probability_level || h.probability || '';
+          const args = Array.isArray(h.arguments) ? h.arguments.join(', ') : (h.arguments || '');
+          html += `<li><strong>${escHtml(h.pathology || 'Hypothèse')}</strong>`;
+          if (prob) html += ` — <em>${escHtml(String(prob))}</em>`;
+          if (args) html += ` : ${escHtml(args)}`;
+          html += '</li>';
+        });
+        html += '</ul></div>';
+      }
+
+      // Recommandations
+      const rec = report.recommendations || report.recommendation || {};
+      if (rec && typeof rec === 'object' && Object.keys(rec).length) {
+        html += '<div class="agent-block"><h4>Recommandations</h4><ul>';
+        if (rec.urgency) html += `<li><strong>Urgence :</strong> ${escHtml(String(rec.urgency))}</li>`;
+        if (Array.isArray(rec.actions) && rec.actions.length)
+          html += `<li><strong>Actions :</strong> ${rec.actions.map(escHtml).join(', ')}</li>`;
+        if (Array.isArray(rec.differential_diagnoses) && rec.differential_diagnoses.length)
+          html += `<li><strong>Diagnostics différentiels :</strong> ${rec.differential_diagnoses.map(escHtml).join(', ')}</li>`;
+        html += '</ul></div>';
+      }
+
+      // Audit
+      const audit = report.audit || {};
+      if (audit && typeof audit === 'object' && Object.keys(audit).length) {
+        html += '<div class="agent-block"><h4>Audit &amp; sécurité</h4><div class="agent-audit-row">';
+        if (audit.coherence_score !== undefined)
+          html += `<span class="audit-pill">Cohérence : ${escHtml(String(audit.coherence_score))}</span>`;
+        if (audit.corrections_applied !== undefined)
+          html += `<span class="audit-pill ${audit.corrections_applied ? 'warn' : ''}">Corrections : ${audit.corrections_applied ? 'Oui' : 'Non'}</span>`;
+        if (audit.safety_disclaimer)
+          html += `<span class="audit-pill">Disclaimer : ✓</span>`;
+        html += '</div></div>';
+      }
+
+      body.innerHTML = html || '<p><em>Aucune analyse disponible.</em></p>';
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
     function renderModelCards() {

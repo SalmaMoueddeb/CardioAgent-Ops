@@ -179,10 +179,16 @@ def load_artifacts() -> None:
             n_features = input_shape[1]
             if not isinstance(n_features, int) or n_features % N_MELS:
                 raise RuntimeError("dimension d'entree ONNX incompatible")
+            # Lecture des métriques ONNX depuis metadata.json (si existant) ou depuis SVM
+            onnx_meta_path = MODEL_DIR / "models" / "onnx" / "metadata.json"
+            if not onnx_meta_path.exists():
+                onnx_meta_path = MODEL_DIR / "models" / "svm" / "metadata.json"
+            onnx_metadata = json.loads(onnx_meta_path.read_text()) if onnx_meta_path.exists() else {}
             _models["onnx"] = {
                 "kind": "onnx",
                 "session": session,
                 "fixed_frames": n_features // N_MELS,
+                "metadata": onnx_metadata,
             }
         except Exception as exc:
             _record_load_error("onnx", f"chargement impossible: {exc}")
@@ -293,9 +299,16 @@ def _predict_entry(name: str, entry: dict, signal: np.ndarray, sample_rate: int)
 
 
 def _evaluation_for_entry(entry: dict) -> dict:
-    metrics = entry.get("metadata", {}).get("metrics", {})
+    meta = entry.get("metadata", {})
+    # Priorité 1 : clé "metrics" directe (format cnn_transfer)
+    metrics = meta.get("metrics", {})
     classification_report = metrics.get("classification_report", {})
     abnormal_metrics = classification_report.get("abnormal", {})
+
+    # Priorité 2 : clé "mean_metrics" (format svm, decision_tree, cnn_custom, transformer_cnn)
+    if not metrics:
+        metrics = meta.get("mean_metrics", {})
+
     values = {
         "accuracy": metrics.get("accuracy_tuned", metrics.get("accuracy")),
         "balanced_accuracy": metrics.get("balanced_accuracy_tuned", metrics.get("balanced_accuracy")),
@@ -305,11 +318,17 @@ def _evaluation_for_entry(entry: dict) -> dict:
         ),
         "abnormal_recall": metrics.get(
             "abnormal_recall_tuned",
-            metrics.get("abnormal_recall", metrics.get("recall", abnormal_metrics.get("recall"))),
+            metrics.get(
+                "abnormal_recall",
+                metrics.get("recall", abnormal_metrics.get("recall")),
+            ),
         ),
         "precision": metrics.get(
             "abnormal_precision_tuned",
-            metrics.get("precision", abnormal_metrics.get("precision")),
+            metrics.get(
+                "abnormal_precision",
+                metrics.get("precision", abnormal_metrics.get("precision")),
+            ),
         ),
         "specificity": metrics.get("specificity_tuned", metrics.get("specificity")),
     }
