@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+qdrant-client
+sentence-transformers
+pymupdf
+requests
+pydantic
+python-dotenv

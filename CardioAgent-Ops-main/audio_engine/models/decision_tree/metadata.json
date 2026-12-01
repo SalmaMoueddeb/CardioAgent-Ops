@@ -1,0 +1,60 @@
+{
+  "model_name": "decision_tree",
+  "feature_type": "mel_spectrogram_flatten",
+  "classes": [
+    "normal",
+    "abnormal"
+  ],
+  "cv": "StratifiedKFold(3, shuffle=True, seed=42)",
+  "hyperparameters": {
+    "criterion": "gini",
+    "max_depth": 12,
+    "min_samples_leaf": 2,
+    "class_weight": "balanced"
+  },
+  "best_fold": 2,
+  "best_threshold": 0.5000000000000001,
+  "per_fold_table": [
+    {
+      "fold": 1,
+      "threshold": 0.6500000000000001,
+      "accuracy": 0.7591125198098256,
+      "abnormal_recall": 0.506993006993007,
+      "abnormal_precision": 0.4707792207792208,
+      "f1_score": 0.4882154882154882,
+      "training_time_seconds": 6.726994328000728
+    },
+    {
+      "fold": 2,
+      "threshold": 0.5000000000000001,
+      "accuracy": 0.7589214908802537,
+      "abnormal_recall": 0.534965034965035,
+      "abnormal_precision": 0.4722222222222222,
+      "f1_score": 0.5016393442622951,
+      "training_time_seconds": 7.021341539999412
+    },
+    {
+      "fold": 3,
+      "threshold": 0.1,
+      "accuracy": 0.7478191911181602,
+      "abnormal_recall": 0.541958041958042,
+      "abnormal_precision": 0.45321637426900585,
+      "f1_score": 0.49363057324840764,
+      "training_time_seconds": 7.368772756000908
+    }
+  ],
+  "mean_metrics": {
+    "accuracy": 0.7552844006027465,
+    "abnormal_recall": 0.527972027972028,
+    "abnormal_precision": 0.46540593909014966,
+    "f1_score": 0.4944951352420636,
+    "training_time_seconds": 7.03903620800035
+  },
+  "std_metrics": {
+    "accuracy": 0.005279276307699227,
+    "abnormal_recall": 0.015106621674610415,
+    "abnormal_precision": 0.008639432125928005,
+    "f1_score": 0.005514258993555043,
+    "training_time_seconds": 0.2623035310708353
+  }
+}

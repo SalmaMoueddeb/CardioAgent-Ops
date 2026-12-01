@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+python-multipart
+librosa
+soundfile
+scikit-learn
+numpy
+pandas
+matplotlib
+torch
+torchvision
+onnxruntime

@@ -1,0 +1,6 @@
+{
+  "model_name": "svm",
+  "kernel": "rbf",
+  "feature_type": "mel_spectrogram_flatten",
+  "fixed_frames": 74
+}

@@ -1,0 +1,47 @@
+# Python & virtual environments
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# OS & editor artifacts
+*:Zone.Identifier
+*Zone.Identifier
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Datasets & caches
+api/ourdataset/
+audio_engine/cache/
+audio_engine/outputs/
+
+# MLflow & logs
+mlruns/
+mlflow-data/
+*.log
+
+# Trained model binaries (keep metadata.json and .csv metrics)
+*.pkl
+*.pt
+*.keras
+*.h5
+*.onnx
+*.onnx.data
+*.gguf
+*.safetensors
+
+# LLM fine-tuning checkpoints & model outputs (keep JSON summary report)
+llm_finetuning/outputs/*
+!llm_finetuning/outputs/evaluation_report.json
