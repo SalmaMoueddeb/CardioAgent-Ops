@@ -15,13 +15,13 @@
   "per_fold_table": [
     {
       "fold": 1,
-      "threshold": 0.30000000000000004,
-      "n_epochs": 22,
-      "accuracy": 0.7353407290015848,
-      "abnormal_recall": 0.8776223776223776,
-      "abnormal_precision": 0.45636363636363636,
-      "f1_score": 0.6004784688995215,
-      "training_time_seconds": 199.8797196280011
+      "threshold": 0.40000000000000013,
+      "n_epochs": 11,
+      "accuracy": 0.3304278922345483,
+      "abnormal_recall": 0.8986013986013986,
+      "abnormal_precision": 0.23951537744641194,
+      "f1_score": 0.37821927888153056,
+      "training_time_seconds": 94.5681597899993
     },
     {
       "fold": 2,
@@ -31,7 +31,7 @@
       "abnormal_recall": 0.8881118881118881,
       "abnormal_precision": 0.43050847457627117,
       "f1_score": 0.5799086757990868,
-      "training_time_seconds": 209.8253534380001
+      "training_time_seconds": 217.62971911600016
     },
     {
       "fold": 3,
@@ -41,21 +41,21 @@
       "abnormal_recall": 0.8636363636363636,
       "abnormal_precision": 0.4959839357429719,
       "f1_score": 0.6301020408163265,
-      "training_time_seconds": 218.3320514119987
+      "training_time_seconds": 227.11046480999994
     }
   ],
   "mean_metrics": {
-    "accuracy": 0.7378442133943955,
-    "abnormal_recall": 0.8764568764568765,
-    "abnormal_precision": 0.4609520155609598,
-    "f1_score": 0.6034963951716449,
-    "training_time_seconds": 209.3457081593333
+    "accuracy": 0.6028732678053834,
+    "abnormal_recall": 0.8834498834498835,
+    "abnormal_precision": 0.38866926258855167,
+    "f1_score": 0.5294099984989813,
+    "training_time_seconds": 179.76944790533312
   },
   "std_metrics": {
-    "accuracy": 0.025314443262749523,
-    "abnormal_recall": 0.010026020124758306,
-    "abnormal_precision": 0.026926429661726495,
-    "f1_score": 0.020602174354121705,
-    "training_time_seconds": 7.540763964908433
+    "accuracy": 0.19429598208819743,
+    "abnormal_recall": 0.014650122482490147,
+    "abnormal_precision": 0.10880232869289147,
+    "f1_score": 0.10885408810810433,
+    "training_time_seconds": 60.37060961048661
   }
 }

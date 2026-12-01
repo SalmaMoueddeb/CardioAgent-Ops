@@ -1,6 +1,50 @@
 {
   "model_name": "svm",
-  "kernel": "rbf",
-  "feature_type": "mel_spectrogram_flatten",
-  "fixed_frames": 74
+  "kernel": "linear",
+  "cv": "StratifiedKFold(3, shuffle=True, seed=42)",
+  "best_fold": 1,
+  "best_threshold": 0.1,
+  "per_fold_table": [
+    {
+      "fold": 1,
+      "threshold": 0.1,
+      "accuracy": 0.4397781299524564,
+      "abnormal_recall": 0.9230769230769231,
+      "abnormal_precision": 0.2781875658587987,
+      "f1_score": 0.42753036437246966,
+      "training_time_seconds": 41.364327628999945
+    },
+    {
+      "fold": 2,
+      "threshold": 0.1,
+      "accuracy": 0.41712926249008725,
+      "abnormal_recall": 0.9125874125874126,
+      "abnormal_precision": 0.2687950566426365,
+      "f1_score": 0.4152744630071599,
+      "training_time_seconds": 40.53915287300015
+    },
+    {
+      "fold": 3,
+      "threshold": 0.1,
+      "accuracy": 0.37351308485329104,
+      "abnormal_recall": 0.9545454545454546,
+      "abnormal_precision": 0.26,
+      "f1_score": 0.4086826347305389,
+      "training_time_seconds": 45.949413879000076
+    }
+  ],
+  "mean_metrics": {
+    "accuracy": 0.41014015909861157,
+    "abnormal_recall": 0.9300699300699301,
+    "abnormal_precision": 0.26899420750047837,
+    "f1_score": 0.4171624873700561,
+    "training_time_seconds": 42.61763146033339
+  },
+  "std_metrics": {
+    "accuracy": 0.027500299697290058,
+    "abnormal_recall": 0.017828739558016737,
+    "abnormal_precision": 0.007426377931184199,
+    "f1_score": 0.0078095115152398715,
+    "training_time_seconds": 2.3798892002902368
+  }
 }
